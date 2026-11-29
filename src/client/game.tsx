@@ -121,6 +121,8 @@ const savePref = (key: string, on: boolean) => {
   }
 };
 
+if (typeof document !== 'undefined') document.body.classList.toggle('light', pref('ym-light', false));
+
 let audio: AudioContext | null = null;
 let soundOn = pref('ym-sound', true);
 let musicOn = pref('ym-music', true);
@@ -252,9 +254,12 @@ function Game({ st, tutorial, onBonus, onPartner, onYesterday, onJourney, onChoo
   const [noHeart, setNoHeart] = useState(false);
   const [noteSent, setNoteSent] = useState<number | null>(null);
   const [hints, setHints] = useState(0);
-  const lockRef = useRef(false);
   const [light, setLight] = useState(() => document.body.classList.contains('light'));
-  const toggleTheme = () => setLight(document.body.classList.toggle('light'));
+  const toggleTheme = () => {
+    const on = document.body.classList.toggle('light');
+    savePref('ym-light', on);
+    setLight(on);
+  };
   const [symbols, setSymbols] = useState(() => document.body.classList.contains('symbols'));
   const [calm, setCalm] = useState(() => document.body.classList.contains('calm'));
   const [tries, setTries] = useState(0);
@@ -297,9 +302,6 @@ function Game({ st, tutorial, onBonus, onPartner, onYesterday, onJourney, onChoo
   const slotView = [...word[0]].map((c, i) => ({ c, by: got.find((g) => g.slot === i)?.by ?? '' }));
   const wordShown = slotView.map((v) => (v.by ? v.c : '_')).join('');
   const jam = got.some((g) => g.decoy && g.by === 'me');
-  useEffect(() => {
-    lockRef.current = jam;
-  }, [jam]);
   const missed = got.filter((g) => !g.decoy && !g.by).length;
   const hinted = (i: number) => (hints >= 1 && i === 0) || (hints >= 2 && i === word[0].length - 1);
   const wordDone = got.some((g) => !g.decoy) && got.filter((g) => !g.decoy).every((g) => g.by) && !jam;
@@ -372,13 +374,22 @@ function Game({ st, tutorial, onBonus, onPartner, onYesterday, onJourney, onChoo
   const myGoal = st.role === 'A' ? level.ga : level.gb;
   const ptGoal = st.role === 'A' ? level.gb : level.ga;
 
+  const isJammed = useCallback(
+    (v: string) => {
+      if (!wordMode || v.length === 0) return false;
+      const t = trail(level, st.role, v, st.ghost.moves);
+      const mine = st.role === 'A' ? t.a : t.b;
+      return letters.some((q) => q.decoy && mine.some((p) => p.x === q.x && p.y === q.y));
+    },
+    [wordMode, letters, level, st]
+  );
   const press = useCallback(
     (m: number) => {
-      if (finished || moves.length >= MAX_TICKS || lockRef.current) return;
+      if (finished || moves.length >= MAX_TICKS || isJammed(moves)) return;
       if (sound) beep(m === 0 ? 300 : 420, 70);
       setMoves((v) => v + m);
     },
-    [finished, moves.length, sound]
+    [finished, moves, sound, isJammed]
   );
 
   useEffect(() => {
@@ -476,7 +487,7 @@ function Game({ st, tutorial, onBonus, onPartner, onYesterday, onJourney, onChoo
     top: `${((p.y - 1) / rows) * 100}%`,
   });
   return (
-    <div className={moves.length > 0 && !finished ? 'w playing' : 'w'}>
+    <div className={moves.length > 0 && !finished ? 'w playing duo' : 'w duo'}>
       <div className="top">
         <span className="logo">Yester<b>mate</b></span>
         <span className="steps">
@@ -502,6 +513,7 @@ function Game({ st, tutorial, onBonus, onPartner, onYesterday, onJourney, onChoo
           <label>
             <button className="tab" onClick={() => setCalm(document.body.classList.toggle('calm'))}>{calm ? 'Calm motion on' : 'Calm motion off'}</button>
           </label>
+          <div className="hint">Build 2026-11-29</div>
           <label>
             <button className="tab" onClick={() => setMusicState(!music)}>{music ? 'Music on' : 'Music off'}</button>
             <input type="range" min="0" max="1" step="0.05" value={mus} onChange={(e) => { musicVol = Number(e.target.value); setMus(musicVol); setMusicVol(musicVol); }} />
@@ -561,7 +573,7 @@ function Game({ st, tutorial, onBonus, onPartner, onYesterday, onJourney, onChoo
       </div>
 
       {!finished && (
-        <>
+        <div className="side">
           <div className="hint">{hintText}</div>
           {noHeart && <div className="hint jam">No hearts left. One comes back every 30 minutes, and a 3 star clear gives one back.</div>}
           <div className="pad">
@@ -575,7 +587,7 @@ function Game({ st, tutorial, onBonus, onPartner, onYesterday, onJourney, onChoo
             <button onClick={() => press(2)}>↓</button>
             <button className={jam ? 'main' : undefined} onClick={restart}>restart</button>
           </div>
-        </>
+        </div>
       )}
 
       {finished && (
@@ -607,20 +619,21 @@ function Game({ st, tutorial, onBonus, onPartner, onYesterday, onJourney, onChoo
             </>
           ) : (
             <>
-              <div className="big">Link #{res.link ?? res.humans}</div>
-              <Stars n={nStars} />
-              <div className="hint">{moves.length} steps. Par is {par}.</div>
-              <div>
-                {res.practice
-                  ? 'Practice run. Your run for today is already in the chain.'
-                  : `You and ${st.ghost.user === 'bot' ? 'the bot' : 'u/' + st.ghost.user} solved it in ${moves.length} steps.`}
+              <div className="head">
+                <div className="big">Link #{res.link ?? res.humans}</div>
+                <Stars n={nStars} />
               </div>
-              <div>Streak: {res.streak} day{res.streak === 1 ? '' : 's'}</div>
-              <div>Strangers who played with your runs: {st.uses}</div>
-              {st.thanks > 0 && <div className="hint">Thank-yous from partners: {st.thanks}</div>}
-              {st.recent.length > 0 && <div className="hint">Latest: {st.recent.map((u) => 'u/' + u).join(', ')}</div>}
-              <div className="hint">Your run is now someone's yestermate. Come back tomorrow to see who used it.</div>
+              <div className="hint">
+                {moves.length} steps, par {par} · Streak {res.streak} day{res.streak === 1 ? '' : 's'} ·{' '}
+                {res.practice ? "Practice run. Today's result is already in the chain." : `Played with ${st.ghost.user === 'bot' ? 'the bot' : 'u/' + st.ghost.user}.`}
+              </div>
+              <div className="hint">
+                Used your runs: {st.uses}
+                {st.thanks > 0 ? ` · Thank-yous: ${st.thanks}` : ''}
+                {st.recent.length > 0 ? ` · Latest: ${st.recent.map((u) => 'u/' + u).join(', ')}` : ''}
+              </div>
               <div className="hint">{wordDone ? `Word found: ${word[0]}. You and your yestermate spelled it together.` : `Word: ${slotView.map((v) => (v.by ? v.c : '_')).join(' ')}. ${missed} letter${missed === 1 ? '' : 's'} missed.`}</div>
+              <div className="hint">Your run is now someone's yestermate. Come back tomorrow to see who used it.</div>
               {!res.practice && <Chain partners={st.partners} joined />}
               {!res.practice && (
                 <div>

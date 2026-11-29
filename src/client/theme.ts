@@ -61,4 +61,13 @@ body[data-env=frost]{--c1:#3b4f66;--c2:#2f4258;--glow:#35506e}
 .glyph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#ffffff;text-shadow:0 1px 3px rgba(0,0,0,.85);pointer-events:none}
 body.calm *{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.chip{padding:4px 9px;font-size:11px}
+@media (min-width:820px){
+.w.duo{max-width:1040px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);grid-template-rows:repeat(5,auto) 1fr;column-gap:28px;align-content:start}
+.w.duo>*{grid-column:1}
+.w.duo>.side,.w.duo>.card{grid-column:2;grid-row:1 / -1;align-self:start}
+.w.duo>.card{max-height:calc(100vh - 28px);overflow:auto}
+.w.duo .board{width:min(100%,calc(56vh * var(--r,1.5)))}
+}
 `;
