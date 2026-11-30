@@ -436,7 +436,7 @@ function Game({ st, tutorial, onBonus, onPartner, onYesterday, onJourney, onChoo
   const onPlate = (c: string) => 'xyz'.includes(c);
   const baseHint =
     moves.length === 0
-      ? `Every move is one step for both of you. Your yestermate is ${st.ghost.user === 'bot' ? 'a bot' : 'u/' + st.ghost.user + (st.ghost.at ? ', who played ' + ago(st.ghost.at) : '')}, and their moves are fixed.${tutorial ? '' : ' Collect the letters to spell the answer.'}`
+      ? `Every move is one step for both of you. Your yestermate is ${st.ghost.user === 'bot' ? 'a bot' : 'u/' + st.ghost.user + (st.ghost.at ? ', who played ' + ago(st.ghost.at) : '')}, and their moves are fixed.${tutorial ? '' : ' Watch them, and help them through doors. Collect the letters to spell the answer.'}`
       : rep.blocked
         ? 'Your yestermate is waiting at the glowing door. Stand on the glowing ring to open it. For a silver gate, just wait for the beat.'
         : onPlate(cellAt(me))
@@ -689,9 +689,9 @@ function Game({ st, tutorial, onBonus, onPartner, onYesterday, onJourney, onChoo
 }
 
 const TUTORIAL = [
-  { rows: LEVELS[0]!, role: 'A' as Role, tip: 'Your partner will stand on the ring to open the door for you. Wait for it, then walk through.' },
-  { rows: LEVELS[0]!, role: 'B' as Role, tip: 'Now you are the helper. Step on the ring so your partner can get through, then go to your own square.' },
-  { rows: LEVELS[1]!, role: 'A' as Role, tip: 'Watch where your partner goes. A door opens for you only while they hold its ring.' },
+  { rows: LEVELS[0]!, role: 'A' as Role, tip: 'Your partner is a recording of another player. It moves each time you move, so watch it. It will stand on the ring to open the door for you. Wait for it, then walk through.' },
+  { rows: LEVELS[0]!, role: 'B' as Role, tip: 'Now you help them. Step on the ring so your partner can get through, then go to your own square.' },
+  { rows: LEVELS[1]!, role: 'A' as Role, tip: 'Both of you need each other. Watch where your partner goes, and open doors for them in the same way.' },
 ];
 
 type Plan = { rows: string[]; role: Role; tip: string; day?: number };
