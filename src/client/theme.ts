@@ -67,9 +67,7 @@ body.calm *{animation:none!important;transition:none!important}
 .side{display:flex;flex-direction:column;gap:10px}
 @media (max-height:640px){
 .board{width:min(100%,calc((100vh - 250px) * var(--r,1.5)))}
-.pad{display:flex;flex-wrap:nowrap;max-width:none}
-.pad>span{display:none}
-.pad>button{flex:1;padding:10px 0;font-size:16px}
-.pad>:nth-child(4){order:1}.pad>:nth-child(2){order:2}.pad>:nth-child(8){order:3}.pad>:nth-child(6){order:4}.pad>:nth-child(5){order:5}.pad>:nth-child(9){order:6}
+.pad{max-width:250px;gap:4px}
+.pad>button{padding:6px 0;font-size:15px}
 }
 `;

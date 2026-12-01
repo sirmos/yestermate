@@ -598,6 +598,9 @@ function Game({ st, tutorial, onBonus, onPartner, onYesterday, onJourney, onChoo
               <div className="big">Nice!</div>
               <Stars n={nStars} />
               {wordMode && <div className="hint">{wordLine} Stars: 1 finish, 2 spell the word, 3 few steps.</div>}
+              {tutorial.name === 'Weekly Boss' && !wordDone && (
+                <div className="hint jam">Not counted on the leaderboard. Spell the whole word with no wrong letter.</div>
+              )}
               <div className="hint">{tutorial.total === 1 ? 'Done' : tutorial.name === 'Level' ? `Level ${tutorial.n} done` : `${tutorial.name ?? 'Lesson'} ${tutorial.n} of ${tutorial.total} done`} in {moves.length} steps. Par is {par}.</div>
               <button onClick={tutorial.onNext}>{tutorial.n === tutorial.total ? (tutorial.endLabel ?? "Start today's level") : `Next ${(tutorial.name ?? 'lesson').toLowerCase()}`}</button>
               {tutorial.onBack && <button onClick={tutorial.onBack}>Level map</button>}

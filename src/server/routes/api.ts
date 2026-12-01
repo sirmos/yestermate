@@ -98,7 +98,7 @@ api.get('/state', async (c) => {
     }
   }
 
-  const week = Math.floor(day / 7);
+  const week = Math.floor((day + 2) / 7);
   const wbest = await redis.get(`weeklybest:${week}:${user}`);
   const weekly = {
     level: weeklyIndex(week),
@@ -251,7 +251,7 @@ api.post('/journey', async (c) => {
 
 api.post('/weekly', async (c) => {
   const user = await who();
-  const week = Math.floor(today() / 7);
+  const week = Math.floor((today() + 2) / 7);
   const body = await c.req.json<{ moves: string }>();
   const rows = JOURNEY[weeklyIndex(week)];
   if (!rows) return c.json({ ok: false }, 400);
@@ -260,13 +260,15 @@ api.post('/weekly', async (c) => {
   if (!sol) return c.json({ ok: false }, 400);
   const res = validate(l, 'A', String(body.moves ?? ''), sol.b);
   if (!res.won) return c.json({ ok: false }, 400);
+  const widx = weeklyIndex(week);
+  const spelled = wordStars(l, 'A', String(body.moves ?? '').padEnd(res.ticks, '0'), sol.b, res.ticks, null, pickWord(l, WORDS, widx)[0], widx).done;
   const key = `weeklybest:${week}:${user}`;
   const prev = await redis.get(key);
-  if (!prev || res.ticks < Number(prev)) {
+  if (spelled && (!prev || res.ticks < Number(prev))) {
     await redis.set(key, String(res.ticks));
     await redis.zAdd(`weekly:${week}`, { member: user, score: res.ticks });
   }
-  return c.json({ ok: true, steps: res.ticks });
+  return c.json({ ok: true, steps: res.ticks, counted: spelled });
 });
 
 api.post('/share', async (c) => {
