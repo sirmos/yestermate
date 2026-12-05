@@ -254,6 +254,7 @@ function Game({ st, tutorial, onBonus, onPartner, onYesterday, onJourney, onChoo
   const [noHeart, setNoHeart] = useState(false);
   const [noteSent, setNoteSent] = useState<number | null>(null);
   const [hints, setHints] = useState(0);
+  const [help, setHelp] = useState(false);
   const [light, setLight] = useState(() => document.body.classList.contains('light'));
   const toggleTheme = () => {
     const on = document.body.classList.toggle('light');
@@ -436,7 +437,7 @@ function Game({ st, tutorial, onBonus, onPartner, onYesterday, onJourney, onChoo
   const onPlate = (c: string) => 'xyz'.includes(c);
   const baseHint =
     moves.length === 0
-      ? `Every move is one step for both of you. Your yestermate is ${st.ghost.user === 'bot' ? 'a bot' : 'u/' + st.ghost.user + (st.ghost.at ? ', who played ' + ago(st.ghost.at) : '')}, and their moves are fixed.${tutorial ? '' : ' Watch them, and help them through doors. Collect the letters to spell the answer.'}`
+      ? `Your yestermate is ${st.ghost.user === 'bot' ? 'a bot' : 'u/' + st.ghost.user + (st.ghost.at ? ', who played ' + ago(st.ghost.at) : '')}. Help them through doors and collect the letters.`
       : rep.blocked
         ? 'Your yestermate is waiting at the glowing door. Stand on the glowing ring to open it. For a silver gate, just wait for the beat.'
         : onPlate(cellAt(me))
@@ -531,9 +532,11 @@ function Game({ st, tutorial, onBonus, onPartner, onYesterday, onJourney, onChoo
               <span key={i} className={v.by ? `slot ${v.by}` : hinted(i) ? 'slot hint' : 'slot'}>{v.by ? v.c : hinted(i) ? v.c : '_'}</span>
             ))}
           </div>
-          <div className="hint">Riddle: {word[1]}</div>
+          <div className="hint">
+            Riddle: {word[1]}{' '}
+            {!finished && hints < 2 && <button className="tab" onClick={() => setHints((h) => h + 1)}>Hint ({2 - hints})</button>}
+          </div>
           {jam && <div className="hint jam">Wrong letter! The word is jammed. Press restart to try again.</div>}
-          {!finished && hints < 2 && <button className="tab" onClick={() => setHints((h) => h + 1)}>Hint ({2 - hints} left)</button>}
         </div>
       )}
       <div className={finished ? 'board won' : 'board'} style={{ aspectRatio: `${cols} / ${rows}`, ['--r' as string]: cols / rows } as CSSProperties}>
@@ -574,7 +577,15 @@ function Game({ st, tutorial, onBonus, onPartner, onYesterday, onJourney, onChoo
 
       {!finished && (
         <div className="side">
-          <div className="hint">{hintText}</div>
+          <div className="hint">
+            {hintText}{' '}
+            <button className="tab" aria-label="How it works" onClick={() => setHelp((h) => !h)}>?</button>
+          </div>
+          {help && (
+            <div className="hint">
+              Every move is one step for both of you. Your yestermate replays another player's fixed moves, so watch where they go. A door opens only while the other character stands on its ring. Collect the letters to spell the riddle's answer, and avoid the wrong ones.
+            </div>
+          )}
           {noHeart && <div className="hint jam">No hearts left. One comes back every 30 minutes, and a 3 star clear gives one back.</div>}
           <div className="pad">
             <span />
